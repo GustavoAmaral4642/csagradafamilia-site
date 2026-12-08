@@ -1,5 +1,5 @@
 // URL da API com endpoint desejado
-const API_URL = 'https://www.abibliadigital.com.br/api/verses/nvi/random';
+const API_URL = 'https://abibliadigital.api.br/api/verses/nvi/random';
 
 // Consulta p?blica: credenciais privadas n?o devem ser inclu?das no navegador.
 const CACHE_DURATION = 12 * 60 * 60 * 1000; // 12 horas
@@ -35,9 +35,13 @@ async function fetchRandomVerse() {
   // Mantém o último versículo visível durante a atualização.
   verseElement.textContent = cachedVerse || 'Carregando versículo...';
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+
   try {
     const response = await fetch(API_URL, {
       method: 'GET',
+      signal: controller.signal,
     });
 
     if (!response.ok) {
@@ -72,6 +76,8 @@ async function fetchRandomVerse() {
       cachedVerse || 'Não foi possível carregar o versículo agora.';
 
     console.error('Erro ao buscar o versículo:', error);
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
